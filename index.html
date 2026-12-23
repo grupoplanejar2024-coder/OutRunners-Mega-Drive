@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OutRunners - Kubo Touch</title>
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            background-color: #121212;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            padding: 15px;
+            background: #1e1e1e;
+            z-index: 5;
+        }
+
+        .badge {
+            background: #333333;
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            border: 1px solid #555;
+        }
+
+        #game-card {
+            width: 100%;
+            max-width: 440px;
+            margin: 80px 20px 20px 20px;
+            background: #1e1e1e;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            perspective: 1000px;
+        }
+
+        /* Área da capa 3D */
+        .cover-wrapper {
+            width: 100%;
+            padding: 25px 20px 10px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+            cursor: pointer;
+        }
+
+        .cover-frame {
+            width: 240px;
+            height: 330px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            background: #0d0d0d;
+            border: 1.5px solid rgba(239, 68, 68, 0.45);
+            box-shadow:
+                0 16px 32px rgba(0, 0, 0, 0.8),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: translateZ(20px);
+        }
+
+        .cover-frame img {
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            object-fit: contain;
+            object-position: center;
+            display: block;
+            backface-visibility: hidden;
+            filter: contrast(1.04) saturate(1.06);
+        }
+
+        /* Reflexo na capa */
+        .cover-frame::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.22),
+                transparent
+            );
+            transform: skewX(-25deg);
+            transition: left 0.65s ease;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .cover-frame:hover::after {
+            left: 160%;
+        }
+
+        .cover-fallback {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px;
+            text-align: center;
+            background: rgba(20, 20, 20, 0.94);
+            font-size: 12px;
+            color: #e5e7eb;
+            z-index: 3;
+        }
+
+        .cover-fallback label {
+            background: #dc2626;
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            border: 1px solid #f87171;
+        }
+
+        .cover-fallback input {
+            display: none;
+        }
+
+        /* Informações */
+        .content {
+            padding: 20px;
+        }
+
+        h1 {
+            margin: 0 0 10px 0;
+            font-size: 22px;
+            color: #e5e5e5;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .meta-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        .description {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+
+        .details {
+            font-size: 13px;
+            color: #bbb;
+            margin-bottom: 20px;
+        }
+
+        .details ul {
+            padding-left: 20px;
+            margin: 0;
+        }
+
+        /* Botão jogar */
+        .btn-play {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: #2b2b2b;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            text-align: center;
+            outline: none;
+            position: relative;
+            z-index: 10;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-play:hover {
+            background: #3b3b3b;
+            transform: translateY(-2px);
+        }
+
+        .btn-play:active {
+            background: #1f1f1f;
+            transform: translateY(0);
+        }
+
+        /* Emulador */
+        #game-container {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            z-index: 99999;
+            background: #000;
+            overflow: hidden;
+        }
+
+        #game {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+            overflow: hidden;
+        }
+
+        /* Tela ampliada no celular vertical (proporção Arcade 4:3) */
+        @media screen and (max-width: 768px) {
+            #game canvas {
+                width: 100vw !important;
+                height: auto !important;
+                max-width: 100vw !important;
+                max-height: 90dvh !important;
+                aspect-ratio: 4 / 3;
+                object-fit: contain;
+                display: block;
+            }
+        }
+
+        /* Celular horizontal */
+        @media screen and (max-width: 768px) and (orientation: landscape) {
+            #game canvas {
+                width: auto !important;
+                height: 100dvh !important;
+                max-width: 100vw !important;
+                max-height: 100dvh !important;
+                aspect-ratio: 4 / 3;
+                object-fit: contain;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .cover-frame {
+                width: 210px;
+                height: 290px;
+            }
+
+            #game-card {
+                margin-left: 10px;
+                margin-right: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header id="header-bar">
+        <span class="badge">KUBO TOUCH</span>
+    </header>
+
+    <div id="game-card">
+
+        <!-- Capa do jogo -->
+        <div class="cover-wrapper" id="cover3d">
+            <div class="cover-frame">
+                <img
+                    id="cover-img"
+                    alt="Capa OutRunners"
+                >
+
+                <div id="cover-fallback" class="cover-fallback">
+                    <span>Capa não encontrada.</span>
+                    <label for="cover-upload">Escolher imagem</label>
+                    <input id="cover-upload" type="file" accept="image/*">
+                </div>
+            </div>
+        </div>
+
+        <!-- Informações do jogo -->
+        <div class="content">
+            <h1>OutRunners</h1>
+
+            <div class="meta-info">
+                <span>🎮 1-2 Jogadores</span>
+                <span>📅 1993</span>
+                <span>🕹️ SEGA (Arcade)</span>
+            </div>
+
+            <p class="description">
+                Acelera pelos continentes com o teu desportivo clássico, escolhe o teu percurso em cada bifurcação e vence os rivais em corridas arcade cheias de adrenalina ao som das melhores faixas da rádio.
+            </p>
+
+            <div class="details">
+                <ul>
+                    <li><strong>🕹️ Género:</strong> Corrida / Arcade</li>
+                </ul>
+            </div>
+
+            <button id="play-btn" class="btn-play">
+                JOGAR AGORA
+            </button>
+        </div>
+    </div>
+
+    <!-- Tela do jogo -->
+    <div id="game-container">
+        <div id="game"></div>
+    </div>
+
+    <script>
+        /* Capa do jogo */
+        const COVER_FILE = 'OutRunners.jpg';
+        const coverImg = document.getElementById('cover-img');
+        const coverFallback = document.getElementById('cover-fallback');
+        const coverUpload = document.getElementById('cover-upload');
+
+        coverImg.onload = () => {
+            coverFallback.style.display = 'none';
+        };
+        coverImg.onerror = () => {
+            coverFallback.style.display = 'flex';
+        };
+        coverImg.src = './' + encodeURI(COVER_FILE);
+
+        coverUpload.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            coverImg.src = URL.createObjectURL(file);
+            coverFallback.style.display = 'none';
+        });
+
+        /* Efeito 3D da capa */
+        const card = document.getElementById('game-card');
+        const cover3d = document.getElementById('cover3d');
+
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+
+            const rotateX = (-y / 16).toFixed(2);
+            const rotateY = (x / 16).toFixed(2);
+
+            cover3d.style.transform =
+                `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+            cover3d.style.transform =
+                `rotateX(0deg) rotateY(0deg) scale(1)`;
+            cover3d.style.transition = 'transform 0.5s ease';
+        });
+
+        card.addEventListener('mouseenter', () => {
+            cover3d.style.transition = 'none';
+        });
+
+        /* Configuração dos ficheiros do repositório */
+        const ROM_FILE = 'orunnersu.zip';
+
+        const CDN_BASES = [
+            'https://cdn.emulatorjs.org/stable/data/',
+            'https://cdn.emulatorjs.org/latest/data/'
+        ];
+
+        function launchEmulator(coreName = 'arcade', cdnIndex = 0) {
+            document.getElementById('header-bar').style.display = 'none';
+            document.getElementById('game-card').style.display = 'none';
+
+            const container = document.getElementById('game-container');
+            const gameDiv = document.getElementById('game');
+            container.style.display = 'block';
+            gameDiv.innerHTML = '';
+
+            const oldLoader = document.getElementById('ejs-loader-script');
+            if (oldLoader) oldLoader.remove();
+
+            Object.keys(window).forEach((key) => {
+                if (key.startsWith('EJS_')) {
+                    delete window[key];
+                }
+            });
+
+            window.EJS_player = '#game';
+            window.EJS_core = coreName;
+            window.EJS_gameName = 'OutRunners';
+            window.EJS_color = '#dc2626';
+            window.EJS_startOnLoaded = true;
+            window.EJS_pathtodata = CDN_BASES[cdnIndex] || CDN_BASES[0];
+            window.EJS_gameUrl = './' + encodeURI(ROM_FILE);
+
+            const script = document.createElement('script');
+            script.id = 'ejs-loader-script';
+            script.src = window.EJS_pathtodata + 'loader.js';
+            script.async = true;
+
+            script.onerror = () => {
+                if (cdnIndex + 1 < CDN_BASES.length) {
+                    launchEmulator(coreName, cdnIndex + 1);
+                }
+            };
+
+            document.body.appendChild(script);
+        }
+
+        document.getElementById('play-btn').addEventListener('click', function () {
+            launchEmulator('arcade', 0);
+        });
+    </script>
+
+</body>
+</html>
