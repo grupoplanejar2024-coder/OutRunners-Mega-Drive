@@ -97,7 +97,6 @@
             filter: contrast(1.04) saturate(1.06);
         }
 
-        /* Reflexo na capa */
         .cover-frame::after {
             content: '';
             position: absolute;
@@ -219,13 +218,12 @@
             transform: translateY(0);
         }
 
-        /* Emulador */
+        /* Emulador em tela cheia única (sem divisão) */
         #game-container {
             display: none;
             position: fixed;
             inset: 0;
             width: 100vw;
-            height: 100vh;
             height: 100dvh;
             z-index: 99999;
             background: #000;
@@ -235,36 +233,17 @@
         #game {
             width: 100%;
             height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             background: #000;
-            overflow: hidden;
         }
 
-        /* Tela ampliada no celular vertical (proporção Arcade 4:3) */
-        @media screen and (max-width: 768px) {
-            #game canvas {
-                width: 100vw !important;
-                height: auto !important;
-                max-width: 100vw !important;
-                max-height: 90dvh !important;
-                aspect-ratio: 4 / 3;
-                object-fit: contain;
-                display: block;
-            }
-        }
-
-        /* Celular horizontal */
-        @media screen and (max-width: 768px) and (orientation: landscape) {
-            #game canvas {
-                width: auto !important;
-                height: 100dvh !important;
-                max-width: 100vw !important;
-                max-height: 100dvh !important;
-                aspect-ratio: 4 / 3;
-                object-fit: contain;
-            }
+        #game canvas {
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 100vw !important;
+            max-height: 100dvh !important;
+            object-fit: contain !important;
+            aspect-ratio: auto !important;
+            display: block;
         }
 
         @media (max-width: 400px) {
@@ -312,16 +291,16 @@
             <div class="meta-info">
                 <span>🎮 1-2 Jogadores</span>
                 <span>📅 1993</span>
-                <span>🕹️ SEGA (Arcade)</span>
+                <span>🕹️ SEGA Mega Drive</span>
             </div>
 
             <p class="description">
-                Acelera pelos continentes com o teu desportivo clássico, escolhe o teu percurso em cada bifurcação e vence os rivais em corridas arcade cheias de adrenalina ao som das melhores faixas da rádio.
+                Acelera pelos continentes com o teu desportivo clássico, escolhe o teu percurso em cada bifurcação e vence os rivais em corridas cheias de adrenalina ao som das melhores faixas da rádio.
             </p>
 
             <div class="details">
                 <ul>
-                    <li><strong>🕹️ Género:</strong> Corrida / Arcade</li>
+                    <li><strong>🕹️ Género:</strong> Corrida / Ação</li>
                 </ul>
             </div>
 
@@ -384,17 +363,18 @@
             cover3d.style.transition = 'none';
         });
 
-        /* Configuração dos ficheiros do repositório */
-        const ROM_FILE = 'orunnersu.zip';
+        /* Configuração dos ficheiros do repositório (padrão Mega Drive) */
+        const ROM_FILE = 'OutRunners (USA, Europe).gen';
 
         const CDN_BASES = [
             'https://cdn.emulatorjs.org/stable/data/',
             'https://cdn.emulatorjs.org/latest/data/'
         ];
 
-        function launchEmulator(coreName = 'arcade', cdnIndex = 0) {
+        function launchEmulator(coreName = 'segaMD', cdnIndex = 0) {
             document.getElementById('header-bar').style.display = 'none';
             document.getElementById('game-card').style.display = 'none';
+            document.body.style.overflow = 'hidden';
 
             const container = document.getElementById('game-container');
             const gameDiv = document.getElementById('game');
@@ -433,7 +413,7 @@
         }
 
         document.getElementById('play-btn').addEventListener('click', function () {
-            launchEmulator('arcade', 0);
+            launchEmulator('segaMD', 0);
         });
     </script>
 
