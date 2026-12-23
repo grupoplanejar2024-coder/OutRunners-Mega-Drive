@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OutRun (Mega Drive) — Kubo 3D</title>
+  <title>OutRunners (Arcade) — Kubo 3D</title>
   <style>
     :root {
       --bg: #121212;
@@ -126,14 +126,14 @@
 <body>
   <main class="card">
     <div class="cover-wrap">
-      <img src="./OutRunners.jpg" alt="Capa OutRun Mega Drive" />
+      <img src="./OutRunners.jpg" alt="Capa OutRunners Arcade" />
     </div>
     <div class="body">
       <div class="meta">
-        <span>Sega Mega Drive</span>
+        <span>Arcade • MAME</span>
         <span>Kubo 3D</span>
       </div>
-      <h1>OutRun</h1>
+      <h1>OutRunners</h1>
       <button id="playBtn" class="btn-play" type="button">JOGAR AGORA</button>
       <div id="status" class="status"></div>
     </div>
@@ -141,14 +141,14 @@
 
   <section id="emulatorModal" class="emulator-modal" aria-label="Emulador">
     <div class="emulator-bar">
-      <span>OutRun — EmulatorJS</span>
+      <span>OutRunners — EmulatorJS (mame)</span>
       <button id="closeBtn" class="btn-close" type="button">Fechar</button>
     </div>
     <div id="game"></div>
   </section>
 
   <script>
-    const ROM_URL = new URL("./OutRun (USA, Europe).gen", window.location.href).href;
+    const ROM_URL = new URL("./orunnersu.zip", window.location.href).href;
 
     const playBtn = document.getElementById("playBtn");
     const closeBtn = document.getElementById("closeBtn");
@@ -157,15 +157,15 @@
     let started = false;
 
     playBtn.addEventListener("click", async () => {
-      statusEl.textContent = "Verificando arquivo da ROM...";
+      statusEl.textContent = "A verificar orunnersu.zip...";
       try {
         const check = await fetch(ROM_URL, { cache: "no-store" });
         if (!check.ok) {
-          statusEl.textContent = `Falha ao acessar ROM (HTTP ${check.status}).`;
+          statusEl.textContent = `Falha ao obter orunnersu.zip (HTTP ${check.status}).`;
           return;
         }
-      } catch (err) {
-        statusEl.textContent = "Erro de rede/CORS ao buscar a ROM.";
+      } catch (_) {
+        statusEl.textContent = "Erro de rede ou CORS ao aceder a orunnersu.zip.";
         return;
       }
 
@@ -173,10 +173,10 @@
       if (started) return;
       started = true;
 
-      statusEl.textContent = "Iniciando emulador...";
+      statusEl.textContent = "A iniciar emulador Arcade...";
       window.EJS_player = "#game";
-      window.EJS_core = "genesis_plus_gx";
-      window.EJS_gameName = "OutRun";
+      window.EJS_core = "mame";
+      window.EJS_gameName = "OutRunners";
       window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
       window.EJS_gameUrl = ROM_URL;
       window.EJS_startOnLoaded = true;
@@ -184,7 +184,7 @@
       const script = document.createElement("script");
       script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
       script.onerror = () => {
-        statusEl.textContent = "Erro ao carregar o loader do EmulatorJS.";
+        statusEl.textContent = "Erro de rede ao carregar o EmulatorJS.";
       };
       document.body.appendChild(script);
     });
